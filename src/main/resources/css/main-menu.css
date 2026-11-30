@@ -1,0 +1,58 @@
+.root {
+    -fx-background-color: #0b1020;
+    -fx-font-family: "Cascadia Mono";
+}
+
+.label {
+    -fx-text-fill: #c8d1df;
+    -fx-font-size: 14px;
+}
+
+.main-title {
+    -fx-text-fill: #f3f6fb;
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+}
+
+.menu-hint {
+    -fx-text-fill: #8996aa;
+    -fx-font-size: 12px;
+}
+
+.button {
+    -fx-background-color: #18243a;
+    -fx-text-fill: #e8eef8;
+    -fx-font-size: 14px;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-border-color: #2b3b56;
+    -fx-padding: 10 18;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #22324d;
+}
+
+.button:focused {
+    -fx-border-color: #5aa8f5;
+}
+
+.primary-button {
+    -fx-background-color: #167bd4;
+    -fx-border-color: #167bd4;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.primary-button:hover {
+    -fx-background-color: #238be6;
+}
+
+.exit-button {
+    -fx-background-color: #e62323;
+}
+
+.exit-button:hover {
+    -fx-background-color: #e73b3b;
+}
