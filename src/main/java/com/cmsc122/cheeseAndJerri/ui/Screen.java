@@ -2,7 +2,7 @@ package com.cmsc122.cheeseAndJerri.ui;
 
 public enum Screen {
     MAIN_MENU("/fxml/main-menu.fxml",      "Main Menu", 500, 600, true),
-    GAME_INTERFACE("/fxml/game-interface.fxml",      "Game Interface", 750, 450, true);
+    GAME_INTERFACE("/fxml/game-interface.fxml",      "Game Interface", 1000, 450, true);
 
     private final String fxmlPath, title;
     private final double w, h;
@@ -14,7 +14,6 @@ public enum Screen {
         this.w = w;
         this.h = h;
         this.singleInstance = singleInstance;
-        // testign
     }
 
     public String getFxmlPath() { return fxmlPath; }

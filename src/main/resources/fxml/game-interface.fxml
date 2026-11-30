@@ -9,49 +9,40 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="450.0" prefWidth="750.0"
-            stylesheets="@../css/game-interface.css"
-            xmlns="http://javafx.com/javafx/27"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.cmsc122.cheeseAndJerri.view.GameInterfaceController"
-            styleClass="game-root">
+<BorderPane prefHeight="450.0" prefWidth="1000.0" styleClass="game-root" stylesheets="@../css/game-interface.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cmsc122.cheeseAndJerri.view.GameInterfaceController">
     <center>
-        <HBox spacing="12.0" styleClass="editor-layout">
-            <padding>
-                <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
-            </padding>
-
-            <VBox fx:id="instructionsPanel" minWidth="0.0" spacing="8.0"
-                  styleClass="instructions-panel"
-                  HBox.hgrow="ALWAYS">
-                <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="panel-header">
-                    <Label text="INSTRUCTIONS" styleClass="panel-title" />
-                    <Region HBox.hgrow="ALWAYS" />
-                    <Button text="EXECUTE" onAction="#executeInstructions"
-                            styleClass="execute-button" />
-                    <Button text="⌫" accessibleText="Clear instructions"
-                            onAction="#clearInstructions" styleClass="clear-button" />
-                </HBox>
-
-                <ScrollPane fx:id="instructionScroll" fitToWidth="true" pannable="true"
-                            styleClass="program-scroll"
-                            VBox.vgrow="ALWAYS">
-                    <content>
-                        <VBox fx:id="instructionList" fillWidth="true" spacing="7.0"
-                              styleClass="program-list" />
-                    </content>
-                </ScrollPane>
-            </VBox>
-
-            <VBox minWidth="220.0" prefWidth="244.0" maxWidth="244.0"
-                  spacing="8.0" styleClass="panel palette-panel">
-                <HBox alignment="CENTER_LEFT" styleClass="panel-header">
-                    <Label text="INSTRUCTION PALETTE" styleClass="panel-title" />
-                </HBox>
-                <VBox fx:id="paletteList" fillWidth="true" spacing="7.0"
-                      styleClass="palette-list" />
-                <Region VBox.vgrow="ALWAYS" />
-            </VBox>
-        </HBox>
+      <HBox>
+         <children>
+            <BorderPane prefHeight="450.0" prefWidth="474.0" />
+              <HBox prefHeight="450.0" prefWidth="493.0" spacing="12.0" styleClass="editor-layout" HBox.hgrow="ALWAYS">
+                  <padding>
+                      <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
+                  </padding>
+      
+                  <VBox fx:id="instructionsPanel" minWidth="0.0" prefHeight="426.0" prefWidth="286.0" spacing="8.0" styleClass="instructions-panel" HBox.hgrow="ALWAYS">
+                      <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="panel-header">
+                          <Label styleClass="panel-title" text="INSTRUCTIONS" />
+                          <Region HBox.hgrow="ALWAYS" />
+                          <Button onAction="#executeInstructions" styleClass="execute-button" text="EXECUTE" />
+                          <Button accessibleText="Clear instructions" onAction="#clearInstructions" styleClass="clear-button" text="⌫" />
+                      </HBox>
+      
+                      <ScrollPane fx:id="instructionScroll" fitToWidth="true" pannable="true" styleClass="program-scroll" VBox.vgrow="ALWAYS">
+                          <content>
+                              <VBox fx:id="instructionList" fillWidth="true" spacing="7.0" styleClass="program-list" />
+                          </content>
+                      </ScrollPane>
+                  </VBox>
+      
+                  <VBox maxWidth="244.0" minWidth="175.0" prefHeight="426.0" prefWidth="175.0" spacing="8.0" styleClass="panel palette-panel">
+                      <HBox alignment="CENTER_LEFT" styleClass="panel-header">
+                          <Label styleClass="panel-title" text="INSTRUCTION PALETTE" />
+                      </HBox>
+                      <VBox fx:id="paletteList" fillWidth="true" spacing="7.0" styleClass="palette-list" />
+                      <Region prefHeight="381.0" prefWidth="170.0" VBox.vgrow="ALWAYS" />
+                  </VBox>
+              </HBox>
+         </children>
+      </HBox>
     </center>
 </BorderPane>
