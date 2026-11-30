@@ -293,11 +293,11 @@ public class GameInterfaceController {
         private RepeatBlock() {
             getStyleClass().addAll("instruction-block", "instruction-repeat", "repeat-block");
             setMaxWidth(Double.MAX_VALUE);
+            configureDragSource(this, this, BlockType.REPEAT, false);
 
             Label title = new Label("REPEAT ×");
             title.getStyleClass().add("repeat-title");
             title.setFocusTraversable(false);
-            configureDragSource(title, this, BlockType.REPEAT, false);
 
             repeatCountField.getStyleClass().add("repeat-count");
             repeatCountField.setAccessibleText("Repeat count");
@@ -305,6 +305,7 @@ public class GameInterfaceController {
                     "Enter a repeat count; decimal values are rounded down."));
             repeatCountField.setTextFormatter(new TextFormatter<String>(change ->
                     change.getControlNewText().matches("\\d*(\\.\\d*)?") ? change : null));
+            repeatCountField.addEventFilter(MouseEvent.DRAG_DETECTED, event -> event.consume());
             repeatCountField.setOnAction(event -> commitRepeatCount());
             repeatCountField.focusedProperty().addListener((observable, wasFocused, isFocused) -> {
                 if (!isFocused) {

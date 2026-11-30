@@ -34,7 +34,7 @@
 
 .panel-title {
     -fx-text-fill: #f3f6fb;
-    -fx-font-family: "System";
+    -fx-font-family: "Cascadia Mono";
     -fx-font-size: 14px;
     -fx-font-weight: bold;
 }
@@ -83,7 +83,7 @@
     -fx-border-radius: 7;
     -fx-border-width: 1;
     -fx-cursor: hand;
-    -fx-font-family: "System";
+    -fx-font-family: "Cascadia Mono";
     -fx-font-size: 13px;
     -fx-font-weight: bold;
     -fx-padding: 9 12;
@@ -135,7 +135,7 @@
 
 .repeat-title {
     -fx-text-fill: white;
-    -fx-font-family: "System";
+    -fx-font-family: "Cascadia Mono";
     -fx-font-size: 13px;
     -fx-font-weight: bold;
     -fx-padding: 0 0 1 0;
@@ -180,7 +180,7 @@
     -fx-alignment: center;
     -fx-min-height: 30px;
     -fx-text-fill: #c5a6e2;
-    -fx-font-family: "System";
+    -fx-font-family: "Cascadia Mono";
     -fx-font-size: 10px;
 }
 
