@@ -54,6 +54,23 @@
     -fx-background-color: #2a3a56;
 }
 
+.execute-button {
+    -fx-background-color: #1678cf;
+    -fx-background-radius: 6;
+    -fx-border-color: #319cf7;
+    -fx-border-radius: 6;
+    -fx-text-fill: white;
+    -fx-font-family: "System";
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 10;
+    -fx-cursor: hand;
+}
+
+.execute-button:hover {
+    -fx-background-color: #2190e9;
+}
+
 .program-scroll,
 .program-scroll > .viewport {
     -fx-background-color: transparent;

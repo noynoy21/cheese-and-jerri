@@ -3,6 +3,13 @@ C:\Users\Constantino Jr\Desktop\cmsc 122 MP\cheese-and-jerri\src\main\java\com\c
 C:\Users\Constantino Jr\Desktop\cmsc 122 MP\cheese-and-jerri\src\main\java\com\cmsc122\cheeseAndJerri\audio\AudioManager.java
 C:\Users\Constantino Jr\Desktop\cmsc 122 MP\cheese-and-jerri\src\main\java\com\cmsc122\cheeseAndJerri\audio\MusicTrack.java
 C:\Users\Constantino Jr\Desktop\cmsc 122 MP\cheese-and-jerri\src\main\java\com\cmsc122\cheeseAndJerri\audio\SoundEffect.java
+C:\Users\Constantino Jr\Desktop\cmsc 122 MP\cheese-and-jerri\src\main\java\com\cmsc122\cheeseAndJerri\model\blocks\BlockType.java
+C:\Users\Constantino Jr\Desktop\cmsc 122 MP\cheese-and-jerri\src\main\java\com\cmsc122\cheeseAndJerri\model\commands\Command.java
+C:\Users\Constantino Jr\Desktop\cmsc 122 MP\cheese-and-jerri\src\main\java\com\cmsc122\cheeseAndJerri\model\commands\ForwardCommand.java
+C:\Users\Constantino Jr\Desktop\cmsc 122 MP\cheese-and-jerri\src\main\java\com\cmsc122\cheeseAndJerri\model\commands\PickupCheeseCommand.java
+C:\Users\Constantino Jr\Desktop\cmsc 122 MP\cheese-and-jerri\src\main\java\com\cmsc122\cheeseAndJerri\model\commands\RepeatCommand.java
+C:\Users\Constantino Jr\Desktop\cmsc 122 MP\cheese-and-jerri\src\main\java\com\cmsc122\cheeseAndJerri\model\commands\TurnLeftCommand.java
+C:\Users\Constantino Jr\Desktop\cmsc 122 MP\cheese-and-jerri\src\main\java\com\cmsc122\cheeseAndJerri\model\commands\TurnRightCommand.java
 C:\Users\Constantino Jr\Desktop\cmsc 122 MP\cheese-and-jerri\src\main\java\com\cmsc122\cheeseAndJerri\model\Maze.java
 C:\Users\Constantino Jr\Desktop\cmsc 122 MP\cheese-and-jerri\src\main\java\com\cmsc122\cheeseAndJerri\SystemInfo.java
 C:\Users\Constantino Jr\Desktop\cmsc 122 MP\cheese-and-jerri\src\main\java\com\cmsc122\cheeseAndJerri\ui\SceneManager.java

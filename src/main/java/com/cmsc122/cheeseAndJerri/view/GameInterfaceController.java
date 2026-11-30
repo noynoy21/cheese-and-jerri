@@ -2,14 +2,24 @@ package com.cmsc122.cheeseAndJerri.view;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.cmsc122.cheeseAndJerri.model.blocks.BlockType;
+import com.cmsc122.cheeseAndJerri.model.commands.Command;
+import com.cmsc122.cheeseAndJerri.model.commands.ForwardCommand;
+import com.cmsc122.cheeseAndJerri.model.commands.PickupCheeseCommand;
+import com.cmsc122.cheeseAndJerri.model.commands.RepeatCommand;
+import com.cmsc122.cheeseAndJerri.model.commands.TurnLeftCommand;
+import com.cmsc122.cheeseAndJerri.model.commands.TurnRightCommand;
+
+import javafx.fxml.FXML;
 import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
-import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
@@ -48,6 +58,63 @@ public class GameInterfaceController {
     @FXML
     private void clearInstructions() {
         instructionList.getChildren().clear();
+    }
+
+    @FXML
+    private void executeInstructions() {
+        executeCommands(buildCommandList(instructionList));
+    }
+
+    private List<Command> buildCommandList(VBox container) {
+        List<Command> commands = new ArrayList<>();
+
+        for (Node block : container.getChildren()) {
+            if (isPlaceholder(block)) {
+                continue;
+            }
+
+            if (block instanceof RepeatBlock repeatBlock) {
+                repeatBlock.commitRepeatCount();
+                RepeatCommand repeatCommand = new RepeatCommand(repeatBlock.getRepeatCount());
+                for (Command child : buildCommandList(repeatBlock.contents)) {
+                    repeatCommand.addInstruction(child);
+                }
+                commands.add(repeatCommand);
+            } else if (block.getUserData() instanceof BlockType type) {
+                commands.add(createCommand(type));
+            }
+        }
+
+        return commands;
+    }
+
+    private Command createCommand(BlockType type) {
+        return switch (type) {
+            case FORWARD -> new ForwardCommand();
+            case TURN_LEFT -> new TurnLeftCommand();
+            case TURN_RIGHT -> new TurnRightCommand();
+            case PICKUP_CHEESE -> new PickupCheeseCommand();
+            case REPEAT -> throw new IllegalArgumentException(
+                    "Repeat blocks must be converted with their child commands.");
+        };
+    }
+
+    private void executeCommands(List<Command> commands) {
+        for (Command command : commands) {
+            if (command instanceof ForwardCommand forward) {
+                forward.forward();
+            } else if (command instanceof TurnLeftCommand turnLeft) {
+                turnLeft.turnLeft();
+            } else if (command instanceof TurnRightCommand turnRight) {
+                turnRight.turnRight();
+            } else if (command instanceof PickupCheeseCommand pickupCheese) {
+                pickupCheese.pickupCheese();
+            } else if (command instanceof RepeatCommand repeat) {
+                for (int i = 0; i < repeat.getRepeatCount(); i++) {
+                    executeCommands(repeat.getChildren());
+                }
+            }
+        }
     }
 
     private void populatePalette() {
@@ -180,7 +247,7 @@ public class GameInterfaceController {
     }
 
     private Button createBlockButton(BlockType type, boolean fromPalette) {
-        Button block = new Button(fromPalette && type == BlockType.REPEAT ? "REPEAT" : type.label);
+        Button block = new Button(fromPalette && type == BlockType.REPEAT ? "REPEAT" : type.getLabel());
         styleBlock(block, type, fromPalette);
         configureDragSource(block, block, type, fromPalette);
         return block;
@@ -194,7 +261,8 @@ public class GameInterfaceController {
     }
 
     private void styleBlock(Node block, BlockType type, boolean paletteBlock) {
-        block.getStyleClass().addAll("instruction-block", type.cssClass);
+        block.getStyleClass().addAll("instruction-block", type.getCssClass());
+        block.setUserData(type);
         if (paletteBlock) {
             block.getStyleClass().add("palette-block");
         } else {
@@ -256,22 +324,6 @@ public class GameInterfaceController {
         }
     }
 
-    private enum BlockType {
-        FORWARD("FORWARD", "instruction-forward"),
-        TURN_LEFT("TURN LEFT", "instruction-turn-left"),
-        TURN_RIGHT("TURN RIGHT", "instruction-turn-right"),
-        PICKUP_CHEESE("PICK-UP CHEESE", "instruction-pickup"),
-        REPEAT("REPEAT", "instruction-repeat");
-
-        private final String label;
-        private final String cssClass;
-
-        BlockType(String label, String cssClass) {
-            this.label = label;
-            this.cssClass = cssClass;
-        }
-    }
-
     private static final class DragPayload {
         private final BlockType type;
         private final Node source;
@@ -293,6 +345,7 @@ public class GameInterfaceController {
         private RepeatBlock() {
             getStyleClass().addAll("instruction-block", "instruction-repeat", "repeat-block");
             setMaxWidth(Double.MAX_VALUE);
+            setUserData(BlockType.REPEAT);
             configureDragSource(this, this, BlockType.REPEAT, false);
 
             Label title = new Label("REPEAT ×");

@@ -27,6 +27,8 @@
                 <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="panel-header">
                     <Label text="INSTRUCTIONS" styleClass="panel-title" />
                     <Region HBox.hgrow="ALWAYS" />
+                    <Button text="EXECUTE" onAction="#executeInstructions"
+                            styleClass="execute-button" />
                     <Button text="⌫" accessibleText="Clear instructions"
                             onAction="#clearInstructions" styleClass="clear-button" />
                 </HBox>
