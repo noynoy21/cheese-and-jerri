@@ -21,6 +21,7 @@
                </HBox.margin>
                <children>
                   <ImageView fx:id="mazeImage" pickOnBounds="true" preserveRatio="true" />
+                  <ImageView fx:id="cheeseImage" mouseTransparent="true" pickOnBounds="false" preserveRatio="true" />
                   <ImageView fx:id="ratImage" mouseTransparent="true" pickOnBounds="false" preserveRatio="true" />
                </children>
             </AnchorPane>
