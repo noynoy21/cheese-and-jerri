@@ -11,13 +11,16 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.cmsc122.cheeseAndJerri.model.Maze;
+import com.cmsc122.cheeseAndJerri.model.Mouse;
 import com.cmsc122.cheeseAndJerri.model.blocks.BlockType;
-import com.cmsc122.cheeseAndJerri.model.commands.Command;
 import com.cmsc122.cheeseAndJerri.model.commands.ClockwiseCommand;
+import com.cmsc122.cheeseAndJerri.model.commands.Command;
 import com.cmsc122.cheeseAndJerri.model.commands.CounterClockwiseCommand;
 import com.cmsc122.cheeseAndJerri.model.commands.ForwardCommand;
 import com.cmsc122.cheeseAndJerri.model.commands.PickupCheeseCommand;
 import com.cmsc122.cheeseAndJerri.model.commands.RepeatCommand;
+import com.cmsc122.cheeseAndJerri.ui.SceneManager;
+import com.cmsc122.cheeseAndJerri.ui.Screen;
 
 import javafx.animation.PauseTransition;
 import javafx.animation.TranslateTransition;
@@ -61,9 +64,7 @@ public class GameInterfaceController {
     @FXML private AnchorPane mazeImageAnchor;
 
     private Maze maze;
-    private Maze.Direction ratDirection;
-    private double ratX;
-    private double ratY;
+    private Mouse mouse;
     private boolean executionInProgress;
 
     private final Map<String, DragPayload> activeDrags = new HashMap<>();
@@ -101,9 +102,7 @@ public class GameInterfaceController {
         }
 
         this.maze = maze;
-        ratX = maze.getStartX();
-        ratY = maze.getStartY();
-        ratDirection = maze.getStartDirection();
+        this.mouse = new Mouse(maze);
         mazeImage.setImage(loadImage(maze.getImagePath()));
 
         ratImage.setSmooth(false);
@@ -122,7 +121,7 @@ public class GameInterfaceController {
 
     /** Keeps the mouse centered in its entrance cell as the square maze image resizes. */
     private void updateRatPosition() {
-        if (maze == null || mazeImage.getImage() == null || ratImage.getImage() == null) {
+        if (maze == null || mouse == null || mazeImage.getImage() == null || ratImage.getImage() == null) {
             return;
         }
 
@@ -142,8 +141,8 @@ public class GameInterfaceController {
 
         ratImage.setFitWidth(mouseWidth);
         ratImage.setFitHeight(mouseHeight);
-        ratImage.setLayoutX(mapX + ratX * scale - mouseWidth / 2.0);
-        ratImage.setLayoutY(mapY + ratY * scale - mouseHeight / 2.0);
+        ratImage.setLayoutX(mapX + mouse.getX() * scale - mouseWidth / 2.0);
+        ratImage.setLayoutY(mapY + mouse.getY() * scale - mouseHeight / 2.0);
     }
 
     /** Returns the current scale from source-image pixels to displayed maze pixels. */
@@ -157,51 +156,27 @@ public class GameInterfaceController {
 
     /** Loads the sprite and crop belonging to the mouse's current facing direction. */
     private void showRatDirection() {
-        ratImage.setImage(loadImage(ratDirection.getSpritePath()));
+        ratImage.setImage(loadImage(mouse.getDirection().getSpritePath()));
         ratImage.setViewport(new Rectangle2D(
-                ratDirection.getCropX(), ratDirection.getCropY(),
-                ratDirection.getCropWidth(), ratDirection.getCropHeight()));
+                mouse.getDirection().getCropX(), mouse.getDirection().getCropY(),
+                mouse.getDirection().getCropWidth(), mouse.getDirection().getCropHeight()));
     }
 
-    /** Rotates the mouse one quarter turn in the requested direction. */
-    private void turnRat(boolean counterClockwise) {
-        ratDirection = switch (ratDirection) {
-            case UP -> counterClockwise ? Maze.Direction.LEFT : Maze.Direction.RIGHT;
-            case RIGHT -> counterClockwise ? Maze.Direction.UP : Maze.Direction.DOWN;
-            case DOWN -> counterClockwise ? Maze.Direction.RIGHT : Maze.Direction.LEFT;
-            case LEFT -> counterClockwise ? Maze.Direction.DOWN : Maze.Direction.UP;
-        };
-        showRatDirection();
-        updateRatPosition();
-    }
-
-    /** Animates a one-cell forward step in the current facing direction. */
-    private void moveRatForward(Runnable onFinished) {
-        double step = maze.getCellSize() * getMazeScale();
-        if (step <= 0) {
+    /** Animates the sprite from its previous view position to the model's updated position. */
+    private void animateMouseMove(double previousX, double previousY, Runnable onFinished) {
+        double scale = getMazeScale();
+        if (scale <= 0) {
             onFinished.run();
             return;
         }
 
-        double deltaX = 0;
-        double deltaY = 0;
-        switch (ratDirection) {
-            case UP -> deltaY = -step;
-            case RIGHT -> deltaX = step;
-            case DOWN -> deltaY = step;
-            case LEFT -> deltaX = -step;
-        }
+        double deltaX = (mouse.getX() - previousX) * scale;
+        double deltaY = (mouse.getY() - previousY) * scale;
 
         TranslateTransition movement = new TranslateTransition(Duration.millis(220), ratImage);
         movement.setByX(deltaX);
         movement.setByY(deltaY);
         movement.setOnFinished(event -> {
-            switch (ratDirection) {
-                case UP -> ratY -= maze.getCellSize();
-                case RIGHT -> ratX += maze.getCellSize();
-                case DOWN -> ratY += maze.getCellSize();
-                case LEFT -> ratX -= maze.getCellSize();
-            }
             ratImage.setTranslateX(0);
             ratImage.setTranslateY(0);
             updateRatPosition();
@@ -214,6 +189,11 @@ public class GameInterfaceController {
     @FXML
     private void clearInstructions() {
         instructionList.getChildren().clear();
+    }
+
+    @FXML 
+    private void gotoMainMenu() {
+        SceneManager.get().show(Screen.MAIN_MENU);
     }
 
     /** Builds the current block tree and executes its command nodes in order. */
@@ -229,74 +209,16 @@ public class GameInterfaceController {
 
     /** Returns the mouse to the selected maze's start position and facing direction. */
     private void resetRatToStart() {
-        if (maze == null) {
+        if (mouse == null) {
             return;
         }
 
-        ratX = maze.getStartX();
-        ratY = maze.getStartY();
-        ratDirection = maze.getStartDirection();
+        mouse.resetToStart();
 
         ratImage.setTranslateX(0);
         ratImage.setTranslateY(0);
         showRatDirection();
         updateRatPosition();
-    }
-
-    /** Checks the current cell's wall and the destination cell before a forward step. */
-    private boolean canMoveForward() {
-        if (maze == null) {
-            return false;
-        }
-
-        int row = (int) Math.floor(ratY / maze.getCellSize());
-        int column = (int) Math.floor(ratX / maze.getCellSize());
-        if (!isInsideMaze(row, column)) {
-            return false;
-        }
-
-        int nextRow = row;
-        int nextColumn = column;
-        int wallBit;
-        int oppositeWallBit;
-        switch (ratDirection) {
-            case UP -> {
-                nextRow--;
-                wallBit = Maze.NORTH_WALL;
-                oppositeWallBit = Maze.SOUTH_WALL;
-            }
-            case RIGHT -> {
-                nextColumn++;
-                wallBit = Maze.EAST_WALL;
-                oppositeWallBit = Maze.WEST_WALL;
-            }
-            case DOWN -> {
-                nextRow++;
-                wallBit = Maze.SOUTH_WALL;
-                oppositeWallBit = Maze.NORTH_WALL;
-            }
-            case LEFT -> {
-                nextColumn--;
-                wallBit = Maze.WEST_WALL;
-                oppositeWallBit = Maze.EAST_WALL;
-            }
-            default -> throw new IllegalStateException("Unknown mouse direction: " + ratDirection);
-        }
-
-        if (!isInsideMaze(nextRow, nextColumn)) {
-            return false;
-        }
-
-        int currentWalls = maze.getWallMask(row, column);
-        int destinationWalls = maze.getWallMask(nextRow, nextColumn);
-        return (currentWalls & wallBit) == 0
-                && (destinationWalls & oppositeWallBit) == 0;
-    }
-
-    /** Returns whether a grid coordinate exists in the selected maze. */
-    private boolean isInsideMaze(int row, int column) {
-        return row >= 0 && row < maze.getRowCount()
-                && column >= 0 && column < maze.getColumnCount();
     }
 
     /** Stops execution, warns about the blocked step, then resets the mouse when dismissed. */
@@ -365,30 +287,28 @@ public class GameInterfaceController {
         Command command = commands.get(index);
         Runnable continueExecution = () -> executeCommands(commands, index + 1, onFinished);
 
-        if (command instanceof ForwardCommand forward) {
-            if (!canMoveForward()) {
-                handleWallCollision();
-                return;
-            }
-            forward.forward();
-            moveRatForward(continueExecution);
-        } else if (command instanceof CounterClockwiseCommand counterClockwise) {
-            counterClockwise.turnCounterClockwise();
-            pauseThen(() -> {
-                turnRat(true);
-                continueExecution.run();
-            });
-        } else if (command instanceof ClockwiseCommand clockwise) {
-            clockwise.turnClockwise();
-            pauseThen(() -> {
-                turnRat(false);
-                continueExecution.run();
-            });
-        } else if (command instanceof PickupCheeseCommand pickupCheese) {
-            pickupCheese.pickupCheese();
-            continueExecution.run();
-        } else if (command instanceof RepeatCommand repeat) {
+        if (command instanceof RepeatCommand repeat) {
             executeRepeat(repeat, 0, continueExecution);
+            return;
+        }
+
+        int previousRow = mouse.getRow();
+        int previousColumn = mouse.getColumn();
+        double previousX = mouse.getX();
+        double previousY = mouse.getY();
+        Maze.Direction previousDirection = mouse.getDirection();
+
+        if (!command.execute(mouse)) {
+            handleWallCollision();
+            return;
+        }
+
+        if (mouse.getRow() != previousRow || mouse.getColumn() != previousColumn) {
+            animateMouseMove(previousX, previousY, continueExecution);
+        } else if (mouse.getDirection() != previousDirection) {
+            showRatDirection();
+            updateRatPosition();
+            pauseThen(continueExecution);
         } else {
             continueExecution.run();
         }

@@ -27,9 +27,15 @@
 }
 
 .panel-header {
-    -fx-padding: 1 0 8 2;
+    -fx-padding: 5 0 8 2;
     -fx-border-color: transparent transparent #2a3851 transparent;
     -fx-border-width: 0 0 1 0;
+}
+
+.panel-footer {
+    -fx-padding: 8 0 1 2;
+    -fx-border-color: #2a3851 transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
 }
 
 .panel-title {
@@ -69,6 +75,40 @@
 
 .execute-button:hover {
     -fx-background-color: #2190e9;
+}
+
+.show-ans-button {
+    -fx-background-color: #cf6616;
+    -fx-background-radius: 6;
+    -fx-border-color: #ff8b33;
+    -fx-border-radius: 6;
+    -fx-text-fill: white;
+    -fx-font-family: "System";
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 10;
+    -fx-cursor: hand;
+}
+
+.show-ans-button:hover {
+    -fx-background-color: #df701c;
+}
+
+.main-menu-button {
+    -fx-background-color: #dd1919;
+    -fx-background-radius: 6;
+    -fx-border-color: #ff3232;
+    -fx-border-radius: 6;
+    -fx-text-fill: white;
+    -fx-font-family: "System";
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 10;
+    -fx-cursor: hand;
+}
+
+.main-menu-button:hover {
+    -fx-background-color: #f11f1f;
 }
 
 .program-scroll,

@@ -3,6 +3,8 @@ package com.cmsc122.cheeseAndJerri.model.commands;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.cmsc122.cheeseAndJerri.model.Mouse;
+
 public class RepeatCommand extends Command {
 
     private int repeatCount;
@@ -23,5 +25,17 @@ public class RepeatCommand extends Command {
 
     public List<Command> getChildren() {
         return children;
+    }
+
+    @Override
+    public boolean execute(Mouse mouse) {
+        for (int iteration = 0; iteration < repeatCount; iteration++) {
+            for (Command child : children) {
+                if (!child.execute(mouse)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 }

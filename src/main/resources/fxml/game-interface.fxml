@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="450.0" prefWidth="1000.0" styleClass="game-root" stylesheets="@../css/game-interface.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cmsc122.cheeseAndJerri.view.GameInterfaceController">
+<BorderPane prefHeight="550.0" prefWidth="1000.0" styleClass="game-root" stylesheets="@../css/game-interface.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.cmsc122.cheeseAndJerri.view.GameInterfaceController">
     <center>
       <HBox>
          <children>
@@ -20,17 +20,17 @@
                   <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
                </HBox.margin>
                <children>
-                  <ImageView fx:id="mazeImage" preserveRatio="true" pickOnBounds="true" />
-                  <ImageView fx:id="ratImage" preserveRatio="true" pickOnBounds="false" mouseTransparent="true" />
+                  <ImageView fx:id="mazeImage" pickOnBounds="true" preserveRatio="true" />
+                  <ImageView fx:id="ratImage" mouseTransparent="true" pickOnBounds="false" preserveRatio="true" />
                </children>
             </AnchorPane>
-              <HBox prefHeight="450.0" prefWidth="493.0" spacing="12.0" styleClass="editor-layout" HBox.hgrow="ALWAYS">
+              <HBox prefHeight="450.0" prefWidth="527.0" spacing="12.0" styleClass="editor-layout" HBox.hgrow="ALWAYS">
                   <padding>
                       <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
                   </padding>
       
                   <VBox fx:id="instructionsPanel" minWidth="0.0" prefHeight="426.0" prefWidth="286.0" spacing="8.0" styleClass="instructions-panel" HBox.hgrow="ALWAYS">
-                      <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="panel-header">
+                      <HBox alignment="CENTER_LEFT" prefHeight="50.0" prefWidth="244.0" spacing="8.0" styleClass="panel-header">
                           <Label styleClass="panel-title" text="INSTRUCTIONS" />
                           <Region HBox.hgrow="ALWAYS" />
                           <Button onAction="#executeInstructions" styleClass="execute-button" text="EXECUTE" />
@@ -42,10 +42,15 @@
                               <VBox fx:id="instructionList" fillWidth="true" spacing="7.0" styleClass="program-list" />
                           </content>
                       </ScrollPane>
+                  <HBox alignment="CENTER" prefHeight="40.0" prefWidth="244.0" styleClass="panel-footer">
+                     <children>
+                        <Button alignment="CENTER" styleClass="show-ans-button" text="SHOW ANSWER" />
+                     </children>
+                  </HBox>
                   </VBox>
       
                   <VBox maxWidth="244.0" minWidth="175.0" prefHeight="426.0" prefWidth="175.0" spacing="8.0" styleClass="panel palette-panel">
-                      <HBox alignment="CENTER_LEFT" styleClass="panel-header">
+                      <HBox alignment="CENTER" styleClass="panel-header">
                           <Label styleClass="panel-title" text="INSTRUCTION PALETTE" />
                       </HBox>
                       <VBox fx:id="paletteList" fillWidth="true" spacing="7.0" styleClass="palette-list" />
@@ -55,4 +60,11 @@
          </children>
       </HBox>
     </center>
+   <top>
+      <HBox alignment="BOTTOM_RIGHT" prefHeight="38.0" prefWidth="1000.0" styleClass="panel-header" BorderPane.alignment="CENTER">
+         <children>
+            <Button alignment="CENTER" onAction="#gotoMainMenu" styleClass="main-menu-button" text="BACK TO MAIN MENU" />
+         </children>
+      </HBox>
+   </top>
 </BorderPane>

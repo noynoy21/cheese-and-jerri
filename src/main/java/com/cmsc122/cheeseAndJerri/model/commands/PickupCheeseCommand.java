@@ -1,7 +1,13 @@
 package com.cmsc122.cheeseAndJerri.model.commands;
 
+import com.cmsc122.cheeseAndJerri.model.Mouse;
+
 public class PickupCheeseCommand extends Command {
-    public void pickupCheese() {
+    @Override
+    public boolean execute(Mouse mouse) {
+        mouse.setHasCheese(true);
         System.out.println("rat has picked up cheese");
+        return true;
     }
+
 }
