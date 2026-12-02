@@ -10,10 +10,10 @@
    <center>
       <VBox alignment="CENTER" prefHeight="409.0" prefWidth="500.0" spacing="10.0" BorderPane.alignment="CENTER">
          <children>
-            <Button mnemonicParsing="false" onAction="#openGameInterface" styleClass="primary-button" text="Maze 1" />
-            <Button mnemonicParsing="false" styleClass="primary-button" text="Maze 2" />
-            <Button mnemonicParsing="false" styleClass="primary-button" text="Maze 3" />
-            <Button mnemonicParsing="false" styleClass="primary-button" text="Maze 4" />
+            <Button mnemonicParsing="false" onAction="#openMaze1" styleClass="primary-button" text="Maze 1" />
+            <Button mnemonicParsing="false" onAction="#openMaze2" styleClass="primary-button" text="Maze 2" />
+            <Button mnemonicParsing="false" onAction="#openMaze3" styleClass="primary-button" text="Maze 3" />
+            <Button mnemonicParsing="false" onAction="#openMaze4" styleClass="primary-button" text="Maze 4" />
             <Button mnemonicParsing="false" onAction="#onExit" styleClass="exit-button" text="EXIT" />
          </children>
          <BorderPane.margin>

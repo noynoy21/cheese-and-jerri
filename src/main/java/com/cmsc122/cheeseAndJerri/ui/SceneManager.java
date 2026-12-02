@@ -6,6 +6,9 @@ import java.net.URL;
 import java.util.EnumMap;
 import java.util.Map;
 
+import com.cmsc122.cheeseAndJerri.model.Maze;
+import com.cmsc122.cheeseAndJerri.view.GameInterfaceController;
+
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -46,11 +49,20 @@ public class SceneManager {
     }
 
     public void show(Screen screen) {
-        // load screen
-        Zip zippedScreen = load(screen);
+        showLoadedScreen(screen, load(screen));
+    }
+
+    /** Loads the game screen, gives its controller the selected maze, then displays it. */
+    public void showGameInterface(Maze maze) {
+        Zip zippedScreen = load(Screen.GAME_INTERFACE);
+        GameInterfaceController controller = (GameInterfaceController) zippedScreen.controller();
+        controller.setMaze(maze);
+        showLoadedScreen(Screen.GAME_INTERFACE, zippedScreen);
+    }
+
+    private void showLoadedScreen(Screen screen, Zip zippedScreen) {
         primaryStage.setTitle(screen.getTitle());
         primaryStage.setScene(new Scene(zippedScreen.root, screen.getWidth(), screen.getHeight()));
-        // show screen
         primaryStage.show();
     }
 
