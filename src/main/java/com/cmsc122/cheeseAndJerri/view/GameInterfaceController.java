@@ -13,11 +13,11 @@ import java.util.UUID;
 import com.cmsc122.cheeseAndJerri.model.Maze;
 import com.cmsc122.cheeseAndJerri.model.blocks.BlockType;
 import com.cmsc122.cheeseAndJerri.model.commands.Command;
+import com.cmsc122.cheeseAndJerri.model.commands.ClockwiseCommand;
+import com.cmsc122.cheeseAndJerri.model.commands.CounterClockwiseCommand;
 import com.cmsc122.cheeseAndJerri.model.commands.ForwardCommand;
 import com.cmsc122.cheeseAndJerri.model.commands.PickupCheeseCommand;
 import com.cmsc122.cheeseAndJerri.model.commands.RepeatCommand;
-import com.cmsc122.cheeseAndJerri.model.commands.TurnLeftCommand;
-import com.cmsc122.cheeseAndJerri.model.commands.TurnRightCommand;
 
 import javafx.animation.PauseTransition;
 import javafx.animation.TranslateTransition;
@@ -164,12 +164,12 @@ public class GameInterfaceController {
     }
 
     /** Rotates the mouse one quarter turn in the requested direction. */
-    private void turnRat(boolean left) {
+    private void turnRat(boolean counterClockwise) {
         ratDirection = switch (ratDirection) {
-            case UP -> left ? Maze.Direction.LEFT : Maze.Direction.RIGHT;
-            case RIGHT -> left ? Maze.Direction.UP : Maze.Direction.DOWN;
-            case DOWN -> left ? Maze.Direction.RIGHT : Maze.Direction.LEFT;
-            case LEFT -> left ? Maze.Direction.DOWN : Maze.Direction.UP;
+            case UP -> counterClockwise ? Maze.Direction.LEFT : Maze.Direction.RIGHT;
+            case RIGHT -> counterClockwise ? Maze.Direction.UP : Maze.Direction.DOWN;
+            case DOWN -> counterClockwise ? Maze.Direction.RIGHT : Maze.Direction.LEFT;
+            case LEFT -> counterClockwise ? Maze.Direction.DOWN : Maze.Direction.UP;
         };
         showRatDirection();
         updateRatPosition();
@@ -347,8 +347,8 @@ public class GameInterfaceController {
     private Command createCommand(BlockType type) {
         return switch (type) {
             case FORWARD -> new ForwardCommand();
-            case TURN_LEFT -> new TurnLeftCommand();
-            case TURN_RIGHT -> new TurnRightCommand();
+            case COUNTER_CLOCKWISE -> new CounterClockwiseCommand();
+            case CLOCKWISE -> new ClockwiseCommand();
             case PICKUP_CHEESE -> new PickupCheeseCommand();
             case REPEAT -> throw new IllegalArgumentException(
                     "Repeat blocks must be converted with their child commands.");
@@ -372,14 +372,14 @@ public class GameInterfaceController {
             }
             forward.forward();
             moveRatForward(continueExecution);
-        } else if (command instanceof TurnLeftCommand turnLeft) {
-            turnLeft.turnLeft();
+        } else if (command instanceof CounterClockwiseCommand counterClockwise) {
+            counterClockwise.turnCounterClockwise();
             pauseThen(() -> {
                 turnRat(true);
                 continueExecution.run();
             });
-        } else if (command instanceof TurnRightCommand turnRight) {
-            turnRight.turnRight();
+        } else if (command instanceof ClockwiseCommand clockwise) {
+            clockwise.turnClockwise();
             pauseThen(() -> {
                 turnRat(false);
                 continueExecution.run();

@@ -2,8 +2,8 @@ package com.cmsc122.cheeseAndJerri.model.blocks;
 
 public enum BlockType {
     FORWARD("FORWARD", "instruction-forward"),
-    TURN_LEFT("TURN LEFT", "instruction-turn-left"),
-    TURN_RIGHT("TURN RIGHT", "instruction-turn-right"),
+    COUNTER_CLOCKWISE("C. Clockwise", "instruction-counter-clockwise"),
+    CLOCKWISE("Clockwise", "instruction-clockwise"),
     PICKUP_CHEESE("PICK-UP CHEESE", "instruction-pickup"),
     REPEAT("REPEAT", "instruction-repeat");
 

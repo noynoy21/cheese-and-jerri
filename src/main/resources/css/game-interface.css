@@ -120,12 +120,12 @@
     -fx-border-color: #319cf7;
 }
 
-.instruction-turn-left {
+.instruction-counter-clockwise {
     -fx-background-color: #209e70;
     -fx-border-color: #35b487;
 }
 
-.instruction-turn-right {
+.instruction-clockwise {
     -fx-background-color: #e9652e;
     -fx-border-color: #f27d45;
 }

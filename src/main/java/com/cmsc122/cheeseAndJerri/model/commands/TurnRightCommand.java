@@ -1,7 +1,11 @@
 package com.cmsc122.cheeseAndJerri.model.commands;
 
-public class TurnRightCommand extends Command {
+/** @deprecated Use {@link ClockwiseCommand}. */
+@Deprecated
+public class TurnRightCommand extends ClockwiseCommand {
+    /** @deprecated Use {@link #turnClockwise()}. */
+    @Deprecated
     public void turnRight() {
-        System.out.println("rat has turned right");
+        turnClockwise();
     }
 }
