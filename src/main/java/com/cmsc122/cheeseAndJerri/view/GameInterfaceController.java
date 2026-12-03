@@ -19,6 +19,7 @@ import com.cmsc122.cheeseAndJerri.model.commands.Command;
 import com.cmsc122.cheeseAndJerri.model.commands.CounterClockwiseCommand;
 import com.cmsc122.cheeseAndJerri.model.commands.ForwardCommand;
 import com.cmsc122.cheeseAndJerri.model.commands.PickupCheeseCommand;
+import com.cmsc122.cheeseAndJerri.model.commands.ProgramCommand;
 import com.cmsc122.cheeseAndJerri.model.commands.RepeatCommand;
 import com.cmsc122.cheeseAndJerri.ui.SceneManager;
 import com.cmsc122.cheeseAndJerri.ui.Screen;
@@ -244,7 +245,7 @@ public class GameInterfaceController {
         SceneManager.get().show(Screen.MAIN_MENU);
     }
 
-    /** Builds the current block tree and executes its command nodes in order. */
+    /** Builds the program root and executes its command nodes in order with animations. */
     @FXML
     private void executeInstructions() {
         if (executionInProgress) {
@@ -252,21 +253,25 @@ public class GameInterfaceController {
         }
         executionInProgress = true;
         resetMouseToStart();
-        executeCommands(buildCommandList(instructionList), 0, () -> {
-            executionInProgress = false;
-            if (mouse != null && mouse.hasCheese() && maze.isGoalCell(mouse.getRow(), mouse.getColumn())) {
-                showWinDialog();
-            }
-        });
-        // executeCommands(buildCommandList(instructionList), 0, this::finishInstructionExecution);
+        ProgramCommand program = buildProgram(instructionList);
+        executeCommands(program.getChildren(), 0, this::finishInstructionExecution);
     }
 
     /** Ends the full instruction run and checks whether the mouse reached the goal with cheese. */
     private void finishInstructionExecution() {
-            executionInProgress = false;
-            if (mouse != null && mouse.hasCheese() && maze.isGoalCell(mouse.getRow(), mouse.getColumn())) {
-                showWinDialog();
-            }
+        executionInProgress = false;
+        if (mouse != null && mouse.hasCheese() && maze.isGoalCell(mouse.getRow(), mouse.getColumn())) {
+            showWinDialog();
+        }
+    }
+
+    /** Wraps the top-level commands built from the interface in one program root node. */
+    private ProgramCommand buildProgram(VBox container) {
+        ProgramCommand program = new ProgramCommand();
+        for (Command command : buildCommandList(container)) {
+            program.addInstruction(command);
+        }
+        return program;
     }
 
     /** Converts the visible blocks in a container into an ordered command list. */
@@ -291,6 +296,18 @@ public class GameInterfaceController {
         }
 
         return commands;
+    }
+
+    /** Creates the leaf command object represented by a non-repeat block type. */
+    private Command createCommand(BlockType type) {
+        return switch (type) {
+            case FORWARD -> new ForwardCommand();
+            case COUNTER_CLOCKWISE -> new CounterClockwiseCommand();
+            case CLOCKWISE -> new ClockwiseCommand();
+            case PICKUP_CHEESE -> new PickupCheeseCommand();
+            case REPEAT -> throw new IllegalArgumentException(
+                    "Repeat blocks must be converted with their child commands.");
+        };
     }
 
     /** Calls each command's action and recursively runs children for repeat commands. */
@@ -423,18 +440,6 @@ public class GameInterfaceController {
         });
         // Use a nonblocking dialog because this method can run from an animation callback.
         victory.show();
-    }
-
-    /** Creates the leaf command object represented by a non-repeat block type. */
-    private Command createCommand(BlockType type) {
-        return switch (type) {
-            case FORWARD -> new ForwardCommand();
-            case COUNTER_CLOCKWISE -> new CounterClockwiseCommand();
-            case CLOCKWISE -> new ClockwiseCommand();
-            case PICKUP_CHEESE -> new PickupCheeseCommand();
-            case REPEAT -> throw new IllegalArgumentException(
-                    "Repeat blocks must be converted with their child commands.");
-        };
     }
 
     /** Adds a short pause so turn commands are visible before the next instruction runs. */
