@@ -22,7 +22,7 @@
                <children>
                   <ImageView fx:id="mazeImage" pickOnBounds="true" preserveRatio="true" />
                   <ImageView fx:id="cheeseImage" mouseTransparent="true" pickOnBounds="false" preserveRatio="true" />
-                  <ImageView fx:id="ratImage" mouseTransparent="true" pickOnBounds="false" preserveRatio="true" />
+                  <ImageView fx:id="mouseImage" mouseTransparent="true" pickOnBounds="false" preserveRatio="true" />
                </children>
             </AnchorPane>
               <HBox prefHeight="450.0" prefWidth="527.0" spacing="12.0" styleClass="editor-layout" HBox.hgrow="ALWAYS">

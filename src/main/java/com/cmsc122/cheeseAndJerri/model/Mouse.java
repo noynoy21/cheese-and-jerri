@@ -10,9 +10,21 @@ public final class Mouse {
     private final int cheeseColumn;
     private int row;
     private int column;
-    private Maze.Direction direction;
-    private Maze.Direction cheesePickupDirection;
+    private Direction direction;
+    private Direction cheesePickupDirection;
     private boolean hasCheese;
+    private int currentCellMask;
+
+    // Bit flags for the wall mask stored in each maze cell.
+    // public static final int NORTH_WALL = 1;
+    // public static final int EAST_WALL = 2;
+    // public static final int SOUTH_WALL = 4;
+    // public static final int WEST_WALL = 8;
+
+    // private final int[] deltaRow = {-1, 0, 1, 0};
+    // private final int[] deltaColumn = {0, 1, 0, -1};
+    private final int[] DIRECTIONS = { Maze.NORTH_WALL, Maze.EAST_WALL, Maze.SOUTH_WALL, Maze.WEST_WALL };
+    private final int[] OPP_DIRECTIONS = { 2, 3, 0, 1 };
 
     public Mouse(Maze maze) {
         this.maze = Objects.requireNonNull(maze, "maze");
@@ -20,6 +32,7 @@ public final class Mouse {
         int startColumn = (int) Math.floor(maze.getStartX() / maze.getCellSize());
         int startIndex = startRow * maze.getColumnCount() + startColumn;
         int cellCount = maze.getRowCount() * maze.getColumnCount();
+
         int randomIndex = ThreadLocalRandom.current().nextInt(cellCount - 1);
         if (randomIndex >= startIndex) {
             randomIndex++;
@@ -59,7 +72,7 @@ public final class Mouse {
         return column;
     }
 
-    public Maze.Direction getDirection() {
+    public Direction getDirection() {
         return direction;
     }
 
@@ -111,7 +124,7 @@ public final class Mouse {
     }
 
     /** Updates the mouse's facing direction after a turn command. */
-    public void setDirection(Maze.Direction direction) {
+    public void setDirection(Direction direction) {
         this.direction = Objects.requireNonNull(direction, "direction");
     }
 
@@ -123,5 +136,30 @@ public final class Mouse {
     /** Returns the mouse's center Y coordinate in the maze image's source pixels. */
     public double getY() {
         return (row + 0.5) * maze.getCellSize();
+    }
+
+    public boolean canMoveForward() {
+        int directionIndex = direction.getIndex();
+
+        int nextRow = row + direction.getDeltaRow();
+        int nextColumn = column + direction.getDeltaColumn();
+
+        if (nextRow < 0 ||  nextColumn < 0 || 
+            nextRow >= maze.getRowCount() || nextColumn >= maze.getColumnCount()) {
+            System.out.println("Check 1 fired");
+            return false;
+        }
+
+        if ((maze.getWallMask(row, column) & DIRECTIONS[directionIndex]) != 0) {
+            System.out.println("Check 2 fired");
+            return false;
+        }
+
+        if ((maze.getWallMask(nextRow, nextColumn) & DIRECTIONS[OPP_DIRECTIONS[directionIndex]]) != 0) {
+            System.out.println("Check 3 fired");
+            return false;
+        }
+
+        return true;
     }
 }

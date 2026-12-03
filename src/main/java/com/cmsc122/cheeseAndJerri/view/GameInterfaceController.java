@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import com.cmsc122.cheeseAndJerri.model.Direction;
 import com.cmsc122.cheeseAndJerri.model.Maze;
 import com.cmsc122.cheeseAndJerri.model.Mouse;
 import com.cmsc122.cheeseAndJerri.model.blocks.BlockType;
@@ -24,6 +25,7 @@ import com.cmsc122.cheeseAndJerri.ui.Screen;
 
 import javafx.animation.PauseTransition;
 import javafx.animation.TranslateTransition;
+import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.NumberBinding;
 import javafx.fxml.FXML;
@@ -34,6 +36,8 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
@@ -61,7 +65,7 @@ public class GameInterfaceController {
     @FXML private VBox paletteList;
     @FXML private ImageView mazeImage;
     @FXML private ImageView cheeseImage;
-    @FXML private ImageView ratImage;
+    @FXML private ImageView mouseImage;
     @FXML private AnchorPane mazeImageAnchor;
 
     private Maze maze;
@@ -83,7 +87,7 @@ public class GameInterfaceController {
         // own their layout coordinates.
         mazeImage.setManaged(false);
         cheeseImage.setManaged(false);
-        ratImage.setManaged(false);
+        mouseImage.setManaged(false);
         cheeseImage.setSmooth(false);
         cheeseImage.setMouseTransparent(true);
         mazeImageAnchor.setMinSize(0, 0);
@@ -103,8 +107,8 @@ public class GameInterfaceController {
         mazeImage.setImage(loadImage(maze.getImagePath()));
         cheeseImage.setImage(loadImage("/images/sprites/cheese.png"));
 
-        ratImage.setSmooth(false);
-        showRatDirection();
+        mouseImage.setSmooth(false);
+        showMouseDirection();
         updateBoardSpritePositions();
     }
 
@@ -117,9 +121,24 @@ public class GameInterfaceController {
         return new Image(imageUrl.toExternalForm());
     }
 
-    /** Keeps the mouse centered in its entrance cell as the square maze image resizes. */
-    private void updateRatPosition() {
-        if (maze == null || mouse == null || mazeImage.getImage() == null || ratImage.getImage() == null) {
+    /** Moves the instruction view to its newest content after the ScrollPane lays it out. */
+    private void scrollInstructionsToBottom() {
+        Platform.runLater(() -> {
+            instructionScroll.applyCss();
+            instructionScroll.layout();
+            instructionScroll.setVvalue(instructionScroll.getVmax());
+        });
+    }
+
+    /** Repositions the mouse and cheese when the board is resized or its state changes. */
+    private void updateBoardSpritePositions() {
+        updateMousePosition();
+        updateCheesePosition();
+    }
+
+    /** Keeps the mouse centered in its current cell as the square maze image resizes. */
+    private void updateMousePosition() {
+        if (maze == null || mouse == null || mazeImage.getImage() == null || mouseImage.getImage() == null) {
             return;
         }
 
@@ -132,21 +151,15 @@ public class GameInterfaceController {
         double mapX = (mazeImageAnchor.getWidth() - mapSize) / 2.0;
         double mapY = (mazeImageAnchor.getHeight() - mapSize) / 2.0;
         double cellSize = maze.getCellSize() * scale;
-        Rectangle2D mouseCrop = ratImage.getViewport();
+        Rectangle2D mouseCrop = mouseImage.getViewport();
         double mouseAspectRatio = mouseCrop.getWidth() / mouseCrop.getHeight();
         double mouseWidth = mouseAspectRatio >= 1 ? cellSize : cellSize * mouseAspectRatio;
         double mouseHeight = mouseAspectRatio >= 1 ? cellSize / mouseAspectRatio : cellSize;
 
-        ratImage.setFitWidth(mouseWidth);
-        ratImage.setFitHeight(mouseHeight);
-        ratImage.setLayoutX(mapX + mouse.getX() * scale - mouseWidth / 2.0);
-        ratImage.setLayoutY(mapY + mouse.getY() * scale - mouseHeight / 2.0);
-    }
-
-    /** Repositions the rat and cheese when the board is resized or its state changes. */
-    private void updateBoardSpritePositions() {
-        updateRatPosition();
-        updateCheesePosition();
+        mouseImage.setFitWidth(mouseWidth);
+        mouseImage.setFitHeight(mouseHeight);
+        mouseImage.setLayoutX(mapX + mouse.getX() * scale - mouseWidth / 2.0);
+        mouseImage.setLayoutY(mapY + mouse.getY() * scale - mouseHeight / 2.0);
     }
 
     /** Keeps the cheese centered in its randomly selected cell and hides it after collection. */
@@ -182,11 +195,19 @@ public class GameInterfaceController {
     }
 
     /** Loads the sprite and crop belonging to the mouse's current facing direction. */
-    private void showRatDirection() {
-        ratImage.setImage(loadImage(mouse.getDirection().getSpritePath()));
-        ratImage.setViewport(new Rectangle2D(
-                mouse.getDirection().getCropX(), mouse.getDirection().getCropY(),
-                mouse.getDirection().getCropWidth(), mouse.getDirection().getCropHeight()));
+    private void showMouseDirection() {
+        MouseSprite sprite = switch (mouse.getDirection()) {
+            case UP -> new MouseSprite("/images/sprites/black-mouse/up_black_mouse.png",
+                    new Rectangle2D(100, 17, 70, 234));
+            case RIGHT -> new MouseSprite("/images/sprites/black-mouse/right_black_mouse.png",
+                    new Rectangle2D(19, 100, 234, 70));
+            case DOWN -> new MouseSprite("/images/sprites/black-mouse/down_black_mouse.png",
+                    new Rectangle2D(100, 19, 70, 234));
+            case LEFT -> new MouseSprite("/images/sprites/black-mouse/left_black_mouse.png",
+                    new Rectangle2D(17, 100, 234, 70));
+        };
+        mouseImage.setImage(loadImage(sprite.resourcePath()));
+        mouseImage.setViewport(sprite.viewport());
     }
 
     /** Animates the sprite from its previous view position to the model's updated position. */
@@ -200,13 +221,13 @@ public class GameInterfaceController {
         double deltaX = (mouse.getX() - previousX) * scale;
         double deltaY = (mouse.getY() - previousY) * scale;
 
-        TranslateTransition movement = new TranslateTransition(Duration.millis(220), ratImage);
+        TranslateTransition movement = new TranslateTransition(Duration.millis(220), mouseImage);
         movement.setByX(deltaX);
         movement.setByY(deltaY);
         movement.setOnFinished(event -> {
-            ratImage.setTranslateX(0);
-            ratImage.setTranslateY(0);
-            updateRatPosition();
+            mouseImage.setTranslateX(0);
+            mouseImage.setTranslateY(0);
+            updateMousePosition();
             onFinished.run();
         });
         movement.play();
@@ -230,13 +251,22 @@ public class GameInterfaceController {
             return;
         }
         executionInProgress = true;
-        if (mouse.hasCheese()) {
-            System.out.println(mouse.hasCheese());
-            resetRatToCheeseCell();
-        } else {
-            resetRatToStart();
-        }
-        executeCommands(buildCommandList(instructionList), 0, () -> executionInProgress = false);
+        resetMouseToStart();
+        executeCommands(buildCommandList(instructionList), 0, () -> {
+            executionInProgress = false;
+            if (mouse != null && mouse.hasCheese() && maze.isGoalCell(mouse.getRow(), mouse.getColumn())) {
+                showWinDialog();
+            }
+        });
+        // executeCommands(buildCommandList(instructionList), 0, this::finishInstructionExecution);
+    }
+
+    /** Ends the full instruction run and checks whether the mouse reached the goal with cheese. */
+    private void finishInstructionExecution() {
+            executionInProgress = false;
+            if (mouse != null && mouse.hasCheese() && maze.isGoalCell(mouse.getRow(), mouse.getColumn())) {
+                showWinDialog();
+            }
     }
 
     /** Converts the visible blocks in a container into an ordered command list. */
@@ -263,32 +293,6 @@ public class GameInterfaceController {
         return commands;
     }
 
-    /** Returns the mouse to the selected maze's start position and facing direction. */
-    private void resetRatToStart() {
-        if (mouse == null) {
-            return;
-        }
-
-        mouse.resetToStart();
-        ratImage.setTranslateX(0);
-        ratImage.setTranslateY(0);
-        showRatDirection();
-        updateBoardSpritePositions();
-    }
-
-    /** Returns the mouse to the collected-cheese cell while keeping its cheese state. */
-    private void resetRatToCheeseCell() {
-        if (mouse == null) {
-            return;
-        }
-
-        mouse.resetToCheeseCell();
-        ratImage.setTranslateX(0);
-        ratImage.setTranslateY(0);
-        showRatDirection();
-        updateBoardSpritePositions();
-    }
-
     /** Calls each command's action and recursively runs children for repeat commands. */
     private void executeCommands(List<Command> commands, int index, Runnable onFinished) {
         if (index >= commands.size()) {
@@ -308,7 +312,7 @@ public class GameInterfaceController {
         int previousColumn = mouse.getColumn();
         double previousX = mouse.getX();
         double previousY = mouse.getY();
-        Maze.Direction previousDirection = mouse.getDirection();
+        Direction previousDirection = mouse.getDirection();
 
         boolean commandResult = command.execute(mouse);
         if (!commandResult) {
@@ -320,19 +324,12 @@ public class GameInterfaceController {
             return;
         }
 
-        if (command instanceof PickupCheeseCommand) {
-            clearInstructions();
-            resetRatToCheeseCell();
-            executionInProgress = false;
-            return;
-        }
-
         updateCheesePosition();
 
         if (mouse.getRow() != previousRow || mouse.getColumn() != previousColumn) {
             animateMouseMove(previousX, previousY, continueExecution);
         } else if (mouse.getDirection() != previousDirection) {
-            showRatDirection();
+            showMouseDirection();
             updateBoardSpritePositions();
             pauseThen(continueExecution);
         } else {
@@ -340,53 +337,14 @@ public class GameInterfaceController {
         }
     }
 
-    /** Stops execution, warns about the blocked step, then resets the mouse when dismissed. */
-    private void handleWallCollision() {
-        String resetTarget = mouse.hasCheese() ? "the cheese cell" : "the maze entrance";
-        showExecutionWarning(
-                "Wall encountered",
-                "The mouse cannot move forward.",
-                "Execution has stopped. Close this warning to return the mouse to " + resetTarget + ".");
-        if (mouse.hasCheese()) {
-            resetRatToCheeseCell();
-        } else {
-            resetRatToStart();
+    /** Executes a repeat node's children sequentially for its configured number of iterations. */
+    private void executeRepeat(RepeatCommand repeat, int iteration, Runnable onFinished) {
+        if (iteration >= repeat.getRepeatCount() || repeat.getChildren().isEmpty()) {
+            onFinished.run();
+            return;
         }
-    }
-
-    /** Shows a warning; dismissing it restores the mouse to start or to its collected-cheese cell. */
-    private void showExecutionWarning(String title, String header, String message) {
-        Alert warning = new Alert(Alert.AlertType.WARNING);
-        warning.setTitle(title);
-        warning.setHeaderText(header);
-        warning.setContentText(message);
-
-        if (ratImage.getScene() != null) {
-            warning.initOwner(ratImage.getScene().getWindow());
-        }
-
-        warning.setOnHidden(event -> {
-            if (mouse != null && mouse.hasCheese()) {
-                resetRatToCheeseCell();
-            } else {
-                resetRatToStart();
-            }
-            executionInProgress = false;
-        });
-
-        warning.show();
-    }
-
-    /** Creates the leaf command object represented by a non-repeat block type. */
-    private Command createCommand(BlockType type) {
-        return switch (type) {
-            case FORWARD -> new ForwardCommand();
-            case COUNTER_CLOCKWISE -> new CounterClockwiseCommand();
-            case CLOCKWISE -> new ClockwiseCommand();
-            case PICKUP_CHEESE -> new PickupCheeseCommand();
-            case REPEAT -> throw new IllegalArgumentException(
-                    "Repeat blocks must be converted with their child commands.");
-        };
+        executeCommands(repeat.getChildren(), 0,
+                () -> executeRepeat(repeat, iteration + 1, onFinished));
     }
 
     /** Warns when a pickup block runs away from the cheese or after it was already collected. */
@@ -402,14 +360,81 @@ public class GameInterfaceController {
                         : "Execution has stopped. Close this warning to reset the mouse and cheese.");
     }
 
-    /** Executes a repeat node's children sequentially for its configured number of iterations. */
-    private void executeRepeat(RepeatCommand repeat, int iteration, Runnable onFinished) {
-        if (iteration >= repeat.getRepeatCount() || repeat.getChildren().isEmpty()) {
-            onFinished.run();
+    /** Stops execution, warns about the blocked step, then resets the mouse when dismissed. */
+    private void handleWallCollision() {
+        String resetTarget = mouse.hasCheese() ? "the cheese cell" : "the maze entrance";
+        showExecutionWarning(
+                "Wall encountered",
+                "The mouse cannot move forward.",
+                "Execution has stopped. Close this warning to return the mouse to " + resetTarget + ".");
+    }
+
+    /** Shows a warning; dismissing it restores the mouse to start or to its collected-cheese cell. */
+    private void showExecutionWarning(String title, String header, String message) {
+        Alert warning = new Alert(Alert.AlertType.WARNING);
+        warning.setTitle(title);
+        warning.setHeaderText(header);
+        warning.setContentText(message);
+
+        if (mouseImage.getScene() != null) {
+            warning.initOwner(mouseImage.getScene().getWindow());
+        }
+
+        warning.setOnHidden(event -> {
+            resetMouseToStart();
+            executionInProgress = false;
+        });
+
+        warning.show();
+    }
+
+    /** Returns the mouse to the selected maze's start position and facing direction. */
+    private void resetMouseToStart() {
+        if (mouse == null) {
             return;
         }
-        executeCommands(repeat.getChildren(), 0,
-                () -> executeRepeat(repeat, iteration + 1, onFinished));
+
+        mouse.resetToStart();
+        mouseImage.setTranslateX(0);
+        mouseImage.setTranslateY(0);
+        showMouseDirection();
+        updateBoardSpritePositions();
+    }
+
+    /** Offers to stay on the completed maze or return to the main menu. */
+    private void showWinDialog() {
+        Alert victory = new Alert(Alert.AlertType.INFORMATION);
+        victory.setTitle("Maze Complete");
+        victory.setHeaderText("You reached the goal with the cheese!");
+        victory.setContentText("Congratulations on completing the maze.");
+
+        ButtonType stayButton = new ButtonType("Stay in Game", ButtonBar.ButtonData.CANCEL_CLOSE);
+        ButtonType mainMenuButton = new ButtonType("Return to Main Menu", ButtonBar.ButtonData.OTHER);
+        victory.getButtonTypes().setAll(stayButton, mainMenuButton);
+
+        if (mouseImage.getScene() != null) {
+            victory.initOwner(mouseImage.getScene().getWindow());
+        }
+
+        victory.setOnHidden(event -> {
+            if (mainMenuButton.equals(victory.getResult())) {
+                gotoMainMenu();
+            }
+        });
+        // Use a nonblocking dialog because this method can run from an animation callback.
+        victory.show();
+    }
+
+    /** Creates the leaf command object represented by a non-repeat block type. */
+    private Command createCommand(BlockType type) {
+        return switch (type) {
+            case FORWARD -> new ForwardCommand();
+            case COUNTER_CLOCKWISE -> new CounterClockwiseCommand();
+            case CLOCKWISE -> new ClockwiseCommand();
+            case PICKUP_CHEESE -> new PickupCheeseCommand();
+            case REPEAT -> throw new IllegalArgumentException(
+                    "Repeat blocks must be converted with their child commands.");
+        };
     }
 
     /** Adds a short pause so turn commands are visible before the next instruction runs. */
@@ -474,6 +499,9 @@ public class GameInterfaceController {
             }
 
             surface.getStyleClass().remove("drop-target-active");
+            if (dropped) {
+                scrollInstructionsToBottom();
+            }
             event.setDropCompleted(dropped);
             event.consume();
         });
@@ -655,6 +683,9 @@ public class GameInterfaceController {
             this.fromPalette = fromPalette;
         }
     }
+
+    /** View-specific sprite and crop information for one mouse direction. */
+    private record MouseSprite(String resourcePath, Rectangle2D viewport) {}
 
     private final class RepeatBlock extends VBox {
         private final VBox contents = new VBox(6.0);

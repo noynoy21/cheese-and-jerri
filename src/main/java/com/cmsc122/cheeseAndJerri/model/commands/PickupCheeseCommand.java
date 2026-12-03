@@ -8,7 +8,7 @@ public class PickupCheeseCommand extends Command {
         if (!mouse.pickUpCheese()) {
             return false;
         }
-        System.out.println("rat has picked up cheese");
+        System.out.println("mouse has picked up cheese");
         return true;
     }
 

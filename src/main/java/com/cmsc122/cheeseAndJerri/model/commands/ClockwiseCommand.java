@@ -1,19 +1,19 @@
 package com.cmsc122.cheeseAndJerri.model.commands;
 
 import com.cmsc122.cheeseAndJerri.model.Mouse;
-import com.cmsc122.cheeseAndJerri.model.Maze;
+import com.cmsc122.cheeseAndJerri.model.Direction;
 
-/** Turns the rat 90 degrees clockwise. */
+/** Turns the mouse 90 degrees clockwise. */
 public class ClockwiseCommand extends Command {
     @Override
     public boolean execute(Mouse mouse) {
         mouse.setDirection(switch (mouse.getDirection()) {
-            case UP -> Maze.Direction.RIGHT;
-            case RIGHT -> Maze.Direction.DOWN;
-            case DOWN -> Maze.Direction.LEFT;
-            case LEFT -> Maze.Direction.UP;
+            case UP -> Direction.RIGHT;
+            case RIGHT -> Direction.DOWN;
+            case DOWN -> Direction.LEFT;
+            case LEFT -> Direction.UP;
         });
-        System.out.println("rat has turned clockwise");
+        System.out.println("mouse has turned clockwise");
         return true;
     }
 
