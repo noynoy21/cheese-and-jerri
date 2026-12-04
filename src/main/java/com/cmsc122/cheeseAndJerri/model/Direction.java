@@ -1,28 +1,23 @@
 package com.cmsc122.cheeseAndJerri.model;
 
-
-    // private final int[] deltaRow = {-1, 0, 1, 0};
-    // private final int[] deltaColumn = {0, 1, 0, -1};
-
 /** Cardinal direction used by the mouse and maze starting state. */
 public enum Direction {
-    UP(0, -1, 0),
-    RIGHT(1, 0, 1),
-    DOWN(2, 1, 0),
-    LEFT(3, 0, -1);
+    // Wall bits: up=1, right=2, down=4, left=8
+    UP(-1, 0, WallBits.UP_WALL, WallBits.DOWN_WALL),
+    RIGHT(0, 1, WallBits.RIGHT_WALL, WallBits.LEFT_WALL),
+    DOWN(1, 0, WallBits.DOWN_WALL, WallBits.UP_WALL),
+    LEFT(0, -1, WallBits.LEFT_WALL, WallBits.RIGHT_WALL);
 
-    private final int index;
     private final int deltaRow;
     private final int deltaColumn;
+    private final int wallBit;
+    private final int oppWallBit; // opposite wall bit in a given cell with direciton
 
-    private Direction(int index, int deltaRow, int deltaColumn) {
-        this.index = index;
+    private Direction(int deltaRow, int deltaColumn, int wallBit, int oppWallBit) {
         this.deltaRow = deltaRow;
         this.deltaColumn = deltaColumn;
-    }
-
-    public int getIndex() {
-        return this.index;
+        this.wallBit = wallBit;
+        this.oppWallBit = oppWallBit;
     }
 
     public int getDeltaRow() {
@@ -31,5 +26,13 @@ public enum Direction {
 
     public int getDeltaColumn() {
         return this.deltaColumn;
+    }
+
+    public int getWallBit() {
+        return this.wallBit;
+    }
+
+    public int getOppWallBit() {
+        return this.oppWallBit;
     }
 }

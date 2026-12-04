@@ -9,14 +9,14 @@ public enum Maze {
             {13,  6,  9, 6}
     }),
     Maze2("/images/mazes/maze2.png", 10, 110, 20, Direction.RIGHT, 3, 7, new int[][] {
-            { 9, 5, 5, 5, 5, 5, 5,  3},
-            {12, 5, 5, 5, 1, 5, 3, 14},
-            {13, 5, 5, 5, 4, 7,12,  3},
-            { 9, 5, 5, 5, 5, 5, 5,  4},
-            {12, 5, 5, 5, 5, 5, 5,  3},
-            { 3, 9, 5, 5, 5, 5, 5,  6},
-            {12, 4, 5, 5, 5, 5, 5,  3},
-            {13, 5, 5, 5, 5, 5, 5,  6}
+            { 9, 5, 5, 5, 5, 5,  5,  3},
+            {12, 5, 5, 5, 1, 5,  3, 14},
+            {13, 5, 5, 5, 4, 7, 12,  3},
+            { 9, 5, 5, 5, 5, 5,  5,  4},
+            {12, 5, 5, 5, 5, 5,  5,  3},
+            { 3, 9, 5, 5, 5, 5,  5,  6},
+            {12, 4, 5, 5, 5, 5,  5,  3},
+            {13, 5, 5, 5, 5, 5,  5,  6}
     }),
     Maze3("/images/mazes/maze3.png", 10, 90, 20, Direction.RIGHT, 1, 7, new int[][] {
             { 9,  3,  9,  1,  7,  9,  3, 11},
@@ -38,12 +38,6 @@ public enum Maze {
             {10, 12,  5,  5,  5,  5,  6, 10},
             {12,  5,  5,  5,  5,  5,  5,  6}
     });
-
-    // Bit flags for the wall mask stored in each maze cell.
-    public static final int NORTH_WALL = 1;
-    public static final int EAST_WALL = 2;
-    public static final int SOUTH_WALL = 4;
-    public static final int WEST_WALL = 8;
 
     private final String imagePath;
     private final double startX;

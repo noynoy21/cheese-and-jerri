@@ -15,17 +15,6 @@ public final class Mouse {
     private boolean hasCheese;
     private int currentCellMask;
 
-    // Bit flags for the wall mask stored in each maze cell.
-    // public static final int NORTH_WALL = 1;
-    // public static final int EAST_WALL = 2;
-    // public static final int SOUTH_WALL = 4;
-    // public static final int WEST_WALL = 8;
-
-    // private final int[] deltaRow = {-1, 0, 1, 0};
-    // private final int[] deltaColumn = {0, 1, 0, -1};
-    private final int[] DIRECTIONS = { Maze.NORTH_WALL, Maze.EAST_WALL, Maze.SOUTH_WALL, Maze.WEST_WALL };
-    private final int[] OPP_DIRECTIONS = { 2, 3, 0, 1 };
-
     public Mouse(Maze maze) {
         this.maze = Objects.requireNonNull(maze, "maze");
         int startRow = (int) Math.floor(maze.getStartY() / maze.getCellSize());
@@ -139,24 +128,24 @@ public final class Mouse {
     }
 
     public boolean canMoveForward() {
-        int directionIndex = direction.getIndex();
 
         int nextRow = row + direction.getDeltaRow();
         int nextColumn = column + direction.getDeltaColumn();
 
         if (nextRow < 0 ||  nextColumn < 0 || 
             nextRow >= maze.getRowCount() || nextColumn >= maze.getColumnCount()) {
-            System.out.println("Check 1 fired");
+            // System.out.println("Check 1 fired");
             return false;
         }
 
-        if ((maze.getWallMask(row, column) & DIRECTIONS[directionIndex]) != 0) {
-            System.out.println("Check 2 fired");
+        // checks if the mouse can pass through its current facing wall
+        if ((maze.getWallMask(row, column) & direction.getWallBit()) != 0) {
+            // System.out.println("Check 2 fired");
             return false;
         }
-
-        if ((maze.getWallMask(nextRow, nextColumn) & DIRECTIONS[OPP_DIRECTIONS[directionIndex]]) != 0) {
-            System.out.println("Check 3 fired");
+        // same as right before, but for the opposite-facing cell -- for safety
+        if ((maze.getWallMask(nextRow, nextColumn) & direction.getOppWallBit()) != 0) {
+            // System.out.println("Check 3 fired");
             return false;
         }
 
